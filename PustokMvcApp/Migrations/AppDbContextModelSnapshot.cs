@@ -166,6 +166,28 @@ namespace PustokMvcApp.Migrations
                     b.HasIndex("Order");
 
                     b.ToTable("Sliders");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            ButtonText = "$78.09 - Order Now!",
+                            ButtonUrl = "/Shop",
+                            Description = "Cover Up Front Of Books And Leave Summary",
+                            ImageUrl = "home-slider-1-ai.png",
+                            Order = 1,
+                            Title = "H.G. Wells <br /> De Vengeance"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            ButtonText = "Shop Now",
+                            ButtonUrl = "/Shop",
+                            Description = "Discover New Stories And Classics",
+                            ImageUrl = "home-slider-2-ai.png",
+                            Order = 2,
+                            Title = "I Love With <br /> Books"
+                        });
                 });
 
             modelBuilder.Entity("PustokMvcApp.Models.Tag", b =>

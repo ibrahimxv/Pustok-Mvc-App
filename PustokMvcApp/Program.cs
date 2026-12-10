@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PustokMvcApp.Data;
+using PustokMvcApp.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
