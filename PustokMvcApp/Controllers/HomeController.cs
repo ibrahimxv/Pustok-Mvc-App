@@ -40,5 +40,20 @@ namespace PustokMvcApp.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        public async Task<IActionResult> BookModal(Guid id)
+        {
+            var book = await dbContext.Books
+                .Include(b => b.Author)
+                .Include(b => b.BookImages)
+                .Include(b => b.BookTags!)
+                    .ThenInclude(bt => bt.Tag)
+                .FirstOrDefaultAsync(b => b.Id == id);
+
+            if (book is null)
+                return NotFound();
+
+            return PartialView("_BookQuickViewPartial", book);
+        }
     }
 }

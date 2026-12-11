@@ -6,7 +6,7 @@
         <div class="product-card">
             <div class="product-header">
                 <a href="#" class="author">
-                    @book.Author.FullName
+                    @book.Author?.FullName
                 </a>
                 <h3>
                     <a href="#" class="hover-image">
@@ -31,8 +31,10 @@
                             <a href="compare.html" class="single-btn">
                                 <i class="fas fa-random"></i>
                             </a>
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#quickModal"
-                               class="single-btn">
+                            <a asp-controller="Home"
+                               asp-action="BookModal"
+                               asp-route-id="@book.Id"
+                               class="single-btn bookModalIcon">
                                 <i class="fas fa-eye"></i>
                             </a>
                         </div>
