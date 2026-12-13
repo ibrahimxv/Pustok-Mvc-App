@@ -1,0 +1,51 @@
+﻿@model Slider
+@{
+    ViewData["Title"] = "Edit Slider";
+}
+
+<div class="row">
+    <div class="col-md-8 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Edit Slider</h4>
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group">
+                        <label asp-for="Title">Title</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Description">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label asp-for="ButtonText">Button Text</label>
+                            <input asp-for="ButtonText" class="form-control" />
+                            <span asp-validation-for="ButtonText" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label asp-for="ButtonUrl">Button URL</label>
+                            <input asp-for="ButtonUrl" class="form-control" />
+                            <span asp-validation-for="ButtonUrl" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label asp-for="Order">Order</label>
+                            <input asp-for="Order" type="number" class="form-control" />
+                            <span asp-validation-for="Order" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Image</label><br />
+                        <img src="~/uploads/sliders/@Model.ImageUrl" width="150" class="mb-2 rounded" />
+                        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                    </div>
+                    <button type="submit" class="btn btn-primary me-2">Update</button>
+                    <a asp-action="Index" class="btn btn-light">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

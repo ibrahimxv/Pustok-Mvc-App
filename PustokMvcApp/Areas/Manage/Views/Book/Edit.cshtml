@@ -1,0 +1,99 @@
+﻿@model Book
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="row">
+    <div class="col-md-10 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Edit Book</h4>
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Name">Book Name</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="AuthorId">Author</label>
+                            <select asp-for="AuthorId" asp-items="ViewBag.Authors" class="form-control"></select>
+                            <span asp-validation-for="AuthorId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label asp-for="Price">Price</label>
+                            <input asp-for="Price" type="number" step="0.01" class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label asp-for="DiscountPercent">Discount (%)</label>
+                            <input asp-for="DiscountPercent" type="number" class="form-control" />
+                            <span asp-validation-for="DiscountPercent" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label asp-for="Code">Product Code</label>
+                            <input asp-for="Code" class="form-control" />
+                            <span asp-validation-for="Code" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Main Image</label><br />
+                            @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+                            {
+                                <img src="~/uploads/books/@Model.MainImageUrl" width="90" class="mb-2 rounded" />
+                            }
+                            <input type="file" name="mainImageFile" class="form-control" accept="image/*" />
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Hover Image</label><br />
+                            @if (!string.IsNullOrEmpty(Model.HoverImageUrl))
+                            {
+                                <img src="~/uploads/books/@Model.HoverImageUrl" width="90" class="mb-2 rounded" />
+                            }
+                            <input type="file" name="hoverImageFile" class="form-control" accept="image/*" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input asp-for="InStock" class="form-check-input" /> In Stock
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input asp-for="IsFeatured" class="form-check-input" /> Is Featured
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input asp-for="IsNew" class="form-check-input" /> Is New
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary me-2">Update</button>
+                    <a asp-action="Index" class="btn btn-light">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
