@@ -30,7 +30,15 @@
                             {
                                 <tr>
                                     <td>
-                                        <img src="~/uploads/books/@item.MainImageUrl" alt="@item.Name" style="width: 45px; height: 60px; object-fit: cover; border-radius: 4px;" />
+                                        @if (!string.IsNullOrEmpty(item.MainImageUrl))
+                                        {
+                                            var fileName = item.MainImageUrl.Split('/').Last();
+                                            <img src="~/image/products/@fileName" alt="@item.Name" style="width: 45px; height: 60px; object-fit: cover; border-radius: 4px;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No image</span>
+                                        }
                                     </td>
                                     <td>@item.Name</td>
                                     <td>@item.Code</td>
@@ -48,6 +56,7 @@
                                         }
                                     </td>
                                     <td>
+                                        <button type="button" class="btn btn-info btn-sm text-white book-detail-btn" data-id="@item.Id">Detail</button>
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
                                         <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Silmək istədiyinizə əminsiniz?');">Delete</a>
                                     </td>
@@ -60,3 +69,37 @@
         </div>
     </div>
 </div>
+
+<!-- Book Detail Modal -->
+<div class="modal fade" id="bookDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="bookDetailContent">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.book-detail-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                fetch(`/manage/book/detail/${id}`)
+                    .then(res => res.text())
+                    .then(html => {
+                        const content = document.getElementById('bookDetailContent');
+                        const modalEl = document.getElementById('bookDetailModal');
+                        if (content && modalEl) {
+                            content.innerHTML = html;
+                            const bs = Reflect.get(window, 'bootstrap');
+                            const jq = Reflect.get(window, '$');
+                            if (bs && bs.Modal) {
+                                new bs.Modal(modalEl).show();
+                            } else if (jq) {
+                                jq(modalEl).modal('show');
+                            }
+                        }
+                    });
+            });
+        });
+    </script>
+}

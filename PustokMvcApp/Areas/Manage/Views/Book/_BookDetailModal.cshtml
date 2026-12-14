@@ -1,0 +1,44 @@
+﻿@model Book
+
+<div class="modal-header">
+    <h5 class="modal-title">@Model.Name</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-md-4 text-center">
+            @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+            {
+                var mainFileName = Model.MainImageUrl.Split('/').Last();
+                <img src="~/image/products/@mainFileName" alt="@Model.Name" class="img-fluid rounded mb-2" style="max-height: 220px; object-fit: cover;" />
+            }
+            @if (!string.IsNullOrEmpty(Model.HoverImageUrl))
+            {
+                var hoverFileName = Model.HoverImageUrl.Split('/').Last();
+                <img src="~/image/products/@hoverFileName" alt="@Model.Name" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" />
+            }
+        </div>
+        <div class="col-md-8">
+            <p><strong>Müəllif:</strong> @Model.Author?.FullName</p>
+            <p><strong>Kod:</strong> @Model.Code</p>
+            <p><strong>Qiymət:</strong> $@Model.Price</p>
+            <p><strong>Endirim:</strong> @Model.DiscountPercent%</p>
+            <p>
+                <strong>Stok vəziyyəti:</strong>
+                @if (Model.InStock)
+                {
+                    <span class="badge bg-success">Var</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Yoxdur</span>
+                }
+            </p>
+            <p><strong>Featured:</strong> @(Model.IsFeatured ? "Bəli" : "Xeyr") | <strong>New:</strong> @(Model.IsNew ? "Bəli" : "Xeyr")</p>
+            <p><strong>Təsvir:</strong> @Model.Description</p>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Bağla</button>
+</div>

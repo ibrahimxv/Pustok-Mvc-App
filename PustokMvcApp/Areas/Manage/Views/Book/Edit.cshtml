@@ -52,7 +52,8 @@
                             <label>Main Image</label><br />
                             @if (!string.IsNullOrEmpty(Model.MainImageUrl))
                             {
-                                <img src="~/uploads/books/@Model.MainImageUrl" width="90" class="mb-2 rounded" />
+                                var mainFileName = Model.MainImageUrl.Split('/').Last();
+                                <img src="~/image/products/@mainFileName" width="90" class="mb-2 rounded" />
                             }
                             <input type="file" name="mainImageFile" class="form-control" accept="image/*" />
                         </div>
@@ -60,7 +61,8 @@
                             <label>Hover Image</label><br />
                             @if (!string.IsNullOrEmpty(Model.HoverImageUrl))
                             {
-                                <img src="~/uploads/books/@Model.HoverImageUrl" width="90" class="mb-2 rounded" />
+                                var hoverFileName = Model.HoverImageUrl.Split('/').Last();
+                                <img src="~/image/products/@hoverFileName" width="90" class="mb-2 rounded" />
                             }
                             <input type="file" name="hoverImageFile" class="form-control" accept="image/*" />
                         </div>

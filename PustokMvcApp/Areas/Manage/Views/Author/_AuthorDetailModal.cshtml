@@ -1,0 +1,66 @@
+﻿@model Author
+@{
+    int count = 1;
+}
+
+<div class="modal-header">
+    <h5 class="modal-title">@Model.FullName — Kitabları (@Model.Books.Count)</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    <p><strong>Müəllif:</strong> @Model.FullName</p>
+    <p><strong>Ümumi kitab sayı:</strong> @Model.Books.Count</p>
+
+    @if (Model.Books.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Şəkil</th>
+                        <th>Kitabın adı</th>
+                        <th>Kod</th>
+                        <th>Qiymət</th>
+                        <th>Stokda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td>@(count++)</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(book.MainImageUrl))
+                                {
+                                    var fileName = book.MainImageUrl.Split('/').Last();
+                                    <img src="~/image/products/@fileName" alt="@book.Name" style="width: 35px; height: 48px; object-fit: cover; border-radius: 4px;" />
+                                }
+                            </td>
+                            <td>@book.Name</td>
+                            <td>@book.Code</td>
+                            <td>$@book.Price</td>
+                            <td>
+                                @if (book.InStock)
+                                {
+                                    <span class="badge bg-success">Var</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Yoxdur</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mb-0">Bu müəllifə aid hələ heç bir kitab yoxdur.</div>
+    }
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Bağla</button>
+</div>

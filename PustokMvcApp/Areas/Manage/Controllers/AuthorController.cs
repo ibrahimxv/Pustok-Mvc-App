@@ -15,6 +15,7 @@ public class AuthorController : Controller
         _context = context;
     }
 
+    // Siyahı (Index)
     public async Task<IActionResult> Index()
     {
         var authors = await _context.Authors
@@ -23,11 +24,24 @@ public class AuthorController : Controller
         return View(authors);
     }
 
+    // Ətraflı baxış (Detail)
+    public async Task<IActionResult> Detail(Guid id)
+    {
+        var author = await _context.Authors
+            .Include(a => a.Books)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (author == null) return NotFound();
+        return PartialView("_AuthorDetailModal", author);
+    }
+
+    // Yeni Author yaratmaq (Create - GET)
     public IActionResult Create()
     {
         return View();
     }
 
+    // Yeni Author yaratmaq (Create - POST)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Author author)
@@ -39,16 +53,18 @@ public class AuthorController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Edit(Guid id)
+    // Yeniləmək (Update - GET)
+    public async Task<IActionResult> Update(Guid id)
     {
         var author = await _context.Authors.FindAsync(id);
         if (author == null) return NotFound();
         return View(author);
     }
 
+    // Yeniləmək (Update - POST)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, Author author)
+    public async Task<IActionResult> Update(Guid id, Author author)
     {
         if (id != author.Id) return BadRequest();
         if (!ModelState.IsValid) return View(author);
@@ -61,10 +77,21 @@ public class AuthorController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Silmək (Delete)
     public async Task<IActionResult> Delete(Guid id)
     {
-        var author = await _context.Authors.FindAsync(id);
+        var author = await _context.Authors
+            .Include(a => a.Books)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
         if (author == null) return NotFound();
+
+        // Əgər müəllifin kitabları varsa, silməyə icazə verməmək və ya xəbərdarlıq etmək üçün:
+        if (author.Books.Any())
+        {
+            TempData["Error"] = "Bu müəllifə aid kitablar olduğu üçün silinə bilməz!";
+            return RedirectToAction(nameof(Index));
+        }
 
         _context.Authors.Remove(author);
         await _context.SaveChangesAsync();

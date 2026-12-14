@@ -12,6 +12,12 @@
                     <h4 class="card-title mb-0">Authors</h4>
                     <a asp-action="Create" class="btn btn-primary btn-sm">+ Create Author</a>
                 </div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
                 <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
@@ -30,8 +36,9 @@
                                     <td>@item.FullName</td>
                                     <td>@item.Books.Count</td>
                                     <td>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Silmək istədiyinizə əminsiniz?');">Delete</a>
+                                        <button type="button" class="btn btn-info btn-sm text-white author-detail-btn" data-id="@item.Id">Detail</button>
+                                        <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Update</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Bu müəllifi silmək istədiyinizə əminsiniz?');">Delete</a>
                                     </td>
                                 </tr>
                             }
@@ -42,3 +49,37 @@
         </div>
     </div>
 </div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="authorDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="authorDetailContent">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.author-detail-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                fetch(`/manage/author/detail/${id}`)
+                    .then(res => res.text())
+                    .then(html => {
+                        const content = document.getElementById('authorDetailContent');
+                        const modalEl = document.getElementById('authorDetailModal');
+                        if (content && modalEl) {
+                            content.innerHTML = html;
+                            const bs = Reflect.get(window, 'bootstrap');
+                            const jq = Reflect.get(window, '$');
+                            if (bs && bs.Modal) {
+                                new bs.Modal(modalEl).show();
+                            } else if (jq) {
+                                jq(modalEl).modal('show');
+                            }
+                        }
+                    });
+            });
+        });
+    </script>
+}
