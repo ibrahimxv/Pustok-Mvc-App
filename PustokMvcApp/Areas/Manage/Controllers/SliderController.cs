@@ -39,7 +39,7 @@ public class SliderController : Controller
 
         if (!ModelState.IsValid) return View(slider);
 
-        slider.ImageUrl = await SaveFileAsync(imageFile!, "sliders");
+        slider.ImageUrl = await SaveFileAsync(imageFile!, "bg-images");
 
         await _context.Sliders.AddAsync(slider);
         await _context.SaveChangesAsync();
@@ -65,8 +65,8 @@ public class SliderController : Controller
 
         if (imageFile != null)
         {
-            DeleteFile(existSlider.ImageUrl, "sliders");
-            existSlider.ImageUrl = await SaveFileAsync(imageFile, "sliders");
+            DeleteFile(existSlider.ImageUrl, "bg-images");
+            existSlider.ImageUrl = await SaveFileAsync(imageFile, "bg-images");
         }
 
         existSlider.Title = slider.Title;
@@ -84,7 +84,7 @@ public class SliderController : Controller
         var slider = await _context.Sliders.FindAsync(id);
         if (slider == null) return NotFound();
 
-        DeleteFile(slider.ImageUrl, "sliders");
+        DeleteFile(slider.ImageUrl, "bg-images");
         _context.Sliders.Remove(slider);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -92,7 +92,7 @@ public class SliderController : Controller
 
     private async Task<string> SaveFileAsync(IFormFile file, string folder)
     {
-        string uploadDir = Path.Combine(_env.WebRootPath, "uploads", folder);
+        string uploadDir = Path.Combine(_env.WebRootPath, "image", folder);
         if (!Directory.Exists(uploadDir)) Directory.CreateDirectory(uploadDir);
 
         string fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
@@ -106,7 +106,8 @@ public class SliderController : Controller
     private void DeleteFile(string? fileName, string folder)
     {
         if (string.IsNullOrEmpty(fileName)) return;
-        string filePath = Path.Combine(_env.WebRootPath, "uploads", folder, fileName);
+        string cleanFileName = fileName.Split('/').Last();
+        string filePath = Path.Combine(_env.WebRootPath, "image", folder, cleanFileName);
         if (System.IO.File.Exists(filePath)) System.IO.File.Delete(filePath);
     }
 }

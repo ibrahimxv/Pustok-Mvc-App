@@ -11,7 +11,7 @@
                 <form asp-action="Create" method="post" enctype="multipart/form-data">
                     <div class="form-group">
                         <label asp-for="Title">Title</label>
-                        <input asp-for="Title" class="form-control" />
+                        <input asp-for="Title" class="form-control" placeholder="Məs: H.G. Wells <br /> De Vengeance" />
                         <span asp-validation-for="Title" class="text-danger"></span>
                     </div>
                     <div class="form-group">
@@ -22,26 +22,26 @@
                     <div class="row">
                         <div class="col-md-4 form-group">
                             <label asp-for="ButtonText">Button Text</label>
-                            <input asp-for="ButtonText" class="form-control" />
+                            <input asp-for="ButtonText" class="form-control" placeholder="Məs: Shop Now" />
                             <span asp-validation-for="ButtonText" class="text-danger"></span>
                         </div>
                         <div class="col-md-4 form-group">
                             <label asp-for="ButtonUrl">Button URL</label>
-                            <input asp-for="ButtonUrl" class="form-control" />
+                            <input asp-for="ButtonUrl" class="form-control" placeholder="Məs: /shop" />
                             <span asp-validation-for="ButtonUrl" class="text-danger"></span>
                         </div>
                         <div class="col-md-4 form-group">
                             <label asp-for="Order">Order</label>
-                            <input asp-for="Order" type="number" class="form-control" />
+                            <input asp-for="Order" type="number" class="form-control" value="1" />
                             <span asp-validation-for="Order" class="text-danger"></span>
                         </div>
                     </div>
                     <div class="form-group">
                         <label>Slider Image</label>
-                        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                        <input type="file" name="imageFile" class="form-control" accept="image/*" required />
                         <span asp-validation-for="ImageUrl" class="text-danger"></span>
                     </div>
-                    <button type="submit" class="btn btn-primary me-2">Submit</button>
+                    <button type="submit" class="btn btn-primary me-2">Create</button>
                     <a asp-action="Index" class="btn btn-light">Cancel</a>
                 </form>
             </div>

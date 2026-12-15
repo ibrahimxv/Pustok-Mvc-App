@@ -28,13 +28,21 @@
                                 <tr>
                                     <td>@item.Order</td>
                                     <td>
-                                        <img src="~/uploads/sliders/@item.ImageUrl" alt="@item.Title" style="width: 80px; height: 50px; object-fit: cover; border-radius: 4px;" />
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            var fileName = item.ImageUrl.Split('/').Last();
+                                            <img src="~/image/bg-images/@fileName" alt="@item.Title" style="width: 100px; height: 55px; object-fit: cover; border-radius: 4px;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No image</span>
+                                        }
                                     </td>
-                                    <td>@item.Title</td>
+                                    <td>@Html.Raw(item.Title)</td>
                                     <td>@item.ButtonText</td>
                                     <td>
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Silmək istədiyinizə əminsiniz?');">Delete</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" data-name="@item.Title" class="btn btn-danger btn-sm delete-confirm-btn">Delete</a>
                                     </td>
                                 </tr>
                             }

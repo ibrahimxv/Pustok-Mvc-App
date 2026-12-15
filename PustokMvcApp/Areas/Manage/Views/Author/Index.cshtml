@@ -38,7 +38,7 @@
                                     <td>
                                         <button type="button" class="btn btn-info btn-sm text-white author-detail-btn" data-id="@item.Id">Detail</button>
                                         <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Update</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Bu müəllifi silmək istədiyinizə əminsiniz?');">Delete</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" data-name="@item.FullName" class="btn btn-danger btn-sm delete-confirm-btn">Delete</a>
                                     </td>
                                 </tr>
                             }

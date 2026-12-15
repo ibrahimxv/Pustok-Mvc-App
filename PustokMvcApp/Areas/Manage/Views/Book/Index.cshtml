@@ -58,8 +58,7 @@
                                     <td>
                                         <button type="button" class="btn btn-info btn-sm text-white book-detail-btn" data-id="@item.Id">Detail</button>
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Silmək istədiyinizə əminsiniz?');">Delete</a>
-                                    </td>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" data-name="@item.Name" class="btn btn-danger btn-sm delete-confirm-btn">Delete</a>
                                 </tr>
                             }
                         </tbody>

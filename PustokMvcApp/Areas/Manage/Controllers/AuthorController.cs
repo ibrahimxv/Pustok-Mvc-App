@@ -86,10 +86,9 @@ public class AuthorController : Controller
 
         if (author == null) return NotFound();
 
-        // Əgər müəllifin kitabları varsa, silməyə icazə verməmək və ya xəbərdarlıq etmək üçün:
         if (author.Books.Any())
         {
-            TempData["Error"] = "Bu müəllifə aid kitablar olduğu üçün silinə bilməz!";
+            TempData["Error"] = $"'{author.FullName}' adlı müəllifin {author.Books.Count} kitabı olduğu üçün silinə bilməz! Əvvəlcə ona aid kitabları silin və ya başqa müəllifə yönləndirin.";
             return RedirectToAction(nameof(Index));
         }
 
