@@ -1,0 +1,23 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="row">
+    <div class="col-md-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Profile</h4>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" class="form-control" value="@Model.UserName" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="text" class="form-control" value="@Model.Email" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

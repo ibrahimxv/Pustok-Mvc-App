@@ -29,6 +29,24 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 
 }).AddEntityFrameworkStores<AppDbContext>();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/manage", StringComparison.OrdinalIgnoreCase))
+        {
+            var uri = new Uri(context.RedirectUri);
+            context.Response.Redirect($"/manage/Account/Login{uri.Query}");
+        }
+        else
+        {
+            context.Response.Redirect(context.RedirectUri);
+        }
+
+        return Task.CompletedTask;
+    };
+});
+
 
 
 
