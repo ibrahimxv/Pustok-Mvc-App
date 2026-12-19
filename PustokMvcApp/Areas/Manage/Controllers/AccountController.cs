@@ -30,11 +30,13 @@ namespace PustokMvcApp.Areas.Manage.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         public IActionResult Login()
         {
             return View();
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> Login(AdminLoginDto loginDto, string? ReturnUrl)
         {
