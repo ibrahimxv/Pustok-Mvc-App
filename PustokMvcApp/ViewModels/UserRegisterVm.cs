@@ -15,9 +15,11 @@ public class UserRegisterVm
     public string Email { get; set; } = null!;
     [Required]
     [MinLength(6)]
+    [DataType(DataType.Password)]
     public string Password { get; set; } = null!;
     [Required]
     [Compare("Password")]
+    [DataType(DataType.Password)]
     [MinLength(6)]
     public string RepeatPassword { get; set; } = null!;
 }
