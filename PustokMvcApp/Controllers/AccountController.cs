@@ -50,4 +50,42 @@ public class AccountController
         await userManager.AddToRoleAsync(user, "Member");
         return RedirectToAction("Login", "Account");
     }
+
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(UserLoginVm userLoginVm, string? ReturnUrl)
+    {
+        if (!ModelState.IsValid)
+            return View();
+
+        var user = await userManager.FindByNameAsync(userLoginVm.UserNameOrEmail)
+            ?? await userManager.FindByEmailAsync(userLoginVm.UserNameOrEmail);
+
+        if (user is null)
+        {
+            ModelState.AddModelError("", "Username/Email or password is incorrect.");
+            return View();
+        }
+
+        var result = await signInManager.PasswordSignInAsync(user, userLoginVm.Password, userLoginVm.RememberMe, true);
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError("", "Your account is locked out. Please try again later.");
+            return View();
+        }
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError("", "Username/Email or password is incorrect.");
+            return View();
+        }
+
+        return !string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
+            ? Redirect(ReturnUrl)
+            : RedirectToAction("Index", "Home");
+    }
 }

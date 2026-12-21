@@ -1,0 +1,44 @@
+﻿@model UserLoginVm
+
+<main class="page-section inner-page-sec-padding-bottom">
+	<div class="container">
+		<div class="row justify-content-center">
+			<div class="col-sm-12 col-md-12 col-xs-12 col-lg-6 mb--30 mb-lg--0">
+				<!-- Login Form s-->
+				<form method="post">
+					<div class="login-form">
+						<div class="row">
+							<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+							<div class="col-md-12 col-12 mb--15">
+								<label asp-for="UserNameOrEmail"></label>
+								<input class="mb-0 form-control" asp-for="UserNameOrEmail"
+									   placeholder="Enter your username or email">
+									   <span asp-validation-for="UserNameOrEmail" class="text-danger"></span>
+							</div>
+							<div class="col-md-12 col-12 mb--15">
+								<label asp-for="Password"></label>
+								<input class="mb-0 form-control" asp-for="Password"
+									   placeholder="Enter your password">
+								<span asp-validation-for="Password" class="text-danger"></span>
+							</div>
+							<div class="col-md-12 col-12 mb--15">
+								<div class="form-check">
+									<input class="form-check-input" asp-for="RememberMe">
+									<label class="form-check-label" asp-for="RememberMe"></label>
+								</div>
+								<span asp-validation-for="RememberMe" class="text-danger"></span>
+							</div>
+							<div class="col-md-12">
+								<button type="submit" class="btn btn-outlined">Log In</button>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			
+		</div>
+	</div>
+</main>
+@section scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

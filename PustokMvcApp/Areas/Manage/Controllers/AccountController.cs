@@ -38,6 +38,7 @@ namespace PustokMvcApp.Areas.Manage.Controllers
 
         [AllowAnonymous]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(AdminLoginDto loginDto, string? ReturnUrl)
         {
             if (!ModelState.IsValid)
