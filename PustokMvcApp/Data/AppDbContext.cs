@@ -15,6 +15,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<BookImage> BookImages { get; set; } = null!;
     public DbSet<BookTag> BookTags { get; set; } = null!;
     public DbSet<Slider> Sliders { get; set; } = null!;
+    public DbSet<Setting> Settings { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

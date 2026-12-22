@@ -45,7 +45,7 @@ namespace PustokMvcApp.Areas.Manage.Controllers
                 return View(loginDto);
 
             var user = await userManager.FindByNameAsync(loginDto.UserName);
-            if (user == null)
+            if (user == null || await userManager.IsInRoleAsync(user, "Admin"))
             {
                 ModelState.AddModelError("", "Username or password is incorrect");
                 return View(loginDto);
@@ -60,7 +60,7 @@ namespace PustokMvcApp.Areas.Manage.Controllers
 
             return ReturnUrl is not null ? Redirect(ReturnUrl) : RedirectToAction("Index", "Dashboard", new { area = "Manage" });
         }
-
+        [Authorize(Roles = "Member")]
         public async Task<IActionResult> Logout()
         {
             await signInManager.SignOutAsync();

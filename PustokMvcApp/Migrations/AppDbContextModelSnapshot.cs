@@ -331,6 +331,20 @@ namespace PustokMvcApp.Migrations
                     b.ToTable("BookTags");
                 });
 
+            modelBuilder.Entity("PustokMvcApp.Models.Setting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("Settings");
+                });
+
             modelBuilder.Entity("PustokMvcApp.Models.Slider", b =>
                 {
                     b.Property<Guid>("Id")
