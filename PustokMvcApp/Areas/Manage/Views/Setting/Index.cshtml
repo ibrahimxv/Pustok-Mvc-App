@@ -1,0 +1,54 @@
+@model List<Setting>
+@{
+    ViewData["Title"] = "Settings";
+    int count = 1;
+}
+
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Settings</h4>
+                    <a asp-action="Create" class="btn btn-primary btn-sm">+ Create Setting</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Key</th>
+                                <th>Value</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(count++)</td>
+                                    <td>@item.Key</td>
+                                    <td>
+                                        @if (item.Key.Contains("Logo", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(item.Value))
+                                        {
+                                            <img src="~/image/@item.Value" width="120" class="rounded" alt="@item.Key" />
+                                        }
+                                        else
+                                        {
+                                            @item.Value
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Update" asp-route-id="@item.Key" class="btn btn-warning btn-sm">Update</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Key" class="btn btn-danger btn-sm" onclick="return confirm('Delete @item.Key?')">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

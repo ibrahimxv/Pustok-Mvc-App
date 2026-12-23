@@ -27,13 +27,13 @@ namespace PustokMvcApp.Areas.Manage.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction(nameof(Profile));
         }
 
         [AllowAnonymous]
         public IActionResult Login()
         {
-            return View();
+            return View("AdminLogin");
         }
 
         [AllowAnonymous]
@@ -42,20 +42,20 @@ namespace PustokMvcApp.Areas.Manage.Controllers
         public async Task<IActionResult> Login(AdminLoginDto loginDto, string? ReturnUrl)
         {
             if (!ModelState.IsValid)
-                return View(loginDto);
+                return View("AdminLogin", loginDto);
 
             var user = await userManager.FindByNameAsync(loginDto.UserName);
-            if (user == null || await userManager.IsInRoleAsync(user, "Admin"))
+            if (user == null || !await userManager.IsInRoleAsync(user, "Admin"))
             {
                 ModelState.AddModelError("", "Username or password is incorrect");
-                return View(loginDto);
+                return View("AdminLogin", loginDto);
             }
 
             var result = await signInManager.PasswordSignInAsync(user, loginDto.Password, false, false);
             if (!result.Succeeded)
             {
                 ModelState.AddModelError("", "Username or password is incorrect");
-                return View(loginDto);
+                return View("AdminLogin", loginDto);
             }
 
             return ReturnUrl is not null ? Redirect(ReturnUrl) : RedirectToAction("Index", "Dashboard", new { area = "Manage" });
