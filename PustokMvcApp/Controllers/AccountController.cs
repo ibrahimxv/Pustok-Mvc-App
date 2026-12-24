@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PustokMvcApp.Data;
 using PustokMvcApp.Models;
@@ -93,5 +94,67 @@ public class AccountController
     {
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction(nameof(Login));
+
+        var vm = new UserProfileVm
+        {
+            FullName = user.FullName,
+            UserName = user.UserName ?? "",
+            Email = user.Email ?? ""
+        };
+        return View(vm);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profile(UserProfileVm vm)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction(nameof(Login));
+
+        if (!ModelState.IsValid)
+            return View(vm);
+
+        user.FullName = vm.FullName;
+        user.UserName = vm.UserName;
+        user.Email = vm.Email;
+
+        var updateResult = await userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            foreach (var error in updateResult.Errors)
+                ModelState.AddModelError("", error.Description);
+            return View(vm);
+        }
+
+        if (!string.IsNullOrWhiteSpace(vm.NewPassword))
+        {
+            if (string.IsNullOrWhiteSpace(vm.CurrentPassword))
+            {
+                ModelState.AddModelError("CurrentPassword", "Mövcud şifrəni daxil edin.");
+                return View(vm);
+            }
+
+            var passwordResult = await userManager.ChangePasswordAsync(user, vm.CurrentPassword, vm.NewPassword);
+            if (!passwordResult.Succeeded)
+            {
+                foreach (var error in passwordResult.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View(vm);
+            }
+        }
+
+        await signInManager.RefreshSignInAsync(user);
+        TempData["ProfileSuccess"] = "Profil məlumatları yeniləndi.";
+        return RedirectToAction(nameof(Profile));
     }
 }
