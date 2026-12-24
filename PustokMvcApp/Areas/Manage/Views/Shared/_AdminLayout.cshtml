@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<AppUser> userManager
+@{
+    var currentUser = User.Identity?.IsAuthenticated == true
+        ? await userManager.GetUserAsync(User)
+        : null;
+}
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -138,7 +145,7 @@
                     <li class="nav-item nav-profile dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="profileDropdown">
                             <img src="~/manage/images/faces/face5.jpg" alt="profile" />
-                            <span class="nav-profile-name">Louis Barnett</span>
+                            <span class="nav-profile-name">@(currentUser?.FullName ?? User.Identity?.Name ?? "Admin")</span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
                             <a class="dropdown-item" href="#">
@@ -190,6 +197,12 @@
                         <a class="nav-link" href="/manage/setting">
                             <i class="mdi mdi-settings menu-icon"></i>
                             <span class="menu-title">Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/manage/user">
+                            <i class="mdi mdi-account-multiple menu-icon"></i>
+                            <span class="menu-title">Users</span>
                         </a>
                     </li>
                 </ul>

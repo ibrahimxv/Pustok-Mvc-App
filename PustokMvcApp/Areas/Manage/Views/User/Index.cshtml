@@ -1,0 +1,118 @@
+@model List<AdminUserListVm>
+@{
+    ViewData["Title"] = "Users";
+    int count = 1;
+}
+
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Users</h4>
+                    <a asp-action="Create" class="btn btn-primary btn-sm">+ Create User</a>
+                </div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Full Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Roles</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(count++)</td>
+                                    <td>@item.FullName</td>
+                                    <td>@item.UserName</td>
+                                    <td>@item.Email</td>
+                                    <td>@string.Join(", ", item.Roles)</td>
+                                    <td>
+                                        @if (item.IsBlocked)
+                                        {
+                                            <span class="badge badge-danger">Blocked</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-success">Active</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="ChangePassword" asp-route-id="@item.Id" class="btn btn-secondary btn-sm">Password</a>
+                                        @if (User.Identity?.Name != item.UserName)
+                                        {
+                                            <a asp-action="ChangeRole" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white">Role</a>
+                                            <a asp-action="ToggleBlock" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                                                @(item.IsBlocked ? "Unblock" : "Block")
+                                            </a>
+                                            <button type="button" class="btn btn-danger btn-sm delete-user-btn" data-id="@item.Id" data-name="@item.UserName">Delete</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-user-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                const name = btn.getAttribute('data-name') || 'bu istifadəçini';
+                const row = btn.closest('tr');
+
+                const deleteAction = () => {
+                    fetch(`/manage/user/delete/${id}`, { method: 'POST' })
+                        .then(res => {
+                            if (res.ok) {
+                                row?.remove();
+                            } else {
+                                return res.json().then(err => {
+                                    alert(err.message || 'Xəta baş verdi.');
+                                });
+                            }
+                        });
+                };
+
+                if (window.Swal) {
+                    Swal.fire({
+                        title: 'Silmək istədiyinizə əminsiniz?',
+                        text: `"${name}" silindikdən sonra geri qaytarılmayacaq!`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Bəli, sil!',
+                        cancelButtonText: 'Ləğv et',
+                        reverseButtons: true
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            deleteAction();
+                        }
+                    });
+                } else if (confirm(`Delete ${name}?`)) {
+                    deleteAction();
+                }
+            });
+        });
+    </script>
+}
+
