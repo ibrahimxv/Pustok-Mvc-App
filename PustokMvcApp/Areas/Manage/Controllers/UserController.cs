@@ -8,7 +8,7 @@ using PustokMvcApp.ViewModels;
 namespace PustokMvcApp.Areas.Manage.Controllers;
 
 [Area("Manage")]
-[Authorize(Roles = "Admin")]
+[Authorize(AuthenticationSchemes = "AdminScheme", Roles = "Admin")]
 public class UserController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager) : Controller
 {
     public async Task<IActionResult> Index()

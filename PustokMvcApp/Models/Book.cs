@@ -19,4 +19,5 @@ public class Book : BaseEntity
     public Author? Author { get; set; }
     public List<BookTag>? BookTags { get; set; }
     public List<BookImage>? BookImages { get; set; }
+    public List<BookComment>? BookComments { get; set; }
 }

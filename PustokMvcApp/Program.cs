@@ -33,6 +33,13 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 }).AddEntityFrameworkStores<AppDbContext>()
   .AddDefaultTokenProviders();
 
+builder.Services.AddAuthentication()
+    .AddCookie("AdminScheme", options =>
+    {
+        options.LoginPath = "/manage/Account/Login";
+        options.AccessDeniedPath = "/manage/Account/Login";
+    });
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>

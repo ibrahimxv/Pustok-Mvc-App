@@ -16,6 +16,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<BookTag> BookTags { get; set; } = null!;
     public DbSet<Slider> Sliders { get; set; } = null!;
     public DbSet<Setting> Settings { get; set; } = null!;
+    public DbSet<BookComment> BookComments { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -290,7 +290,7 @@
                                     <div class="login-block">
                                         @if (User.Identity?.IsAuthenticated == true)
                                             {
-                                                <a asp-controller="Account" asp-action="Profile" class="font-weight-bold">Profile</a>
+                                                <a asp-controller="Account" asp-action="Profile" class="font-weight-bold">@User.Identity?.Name</a>
                                                 <a asp-controller="Account" asp-action="Logout" class="font-weight-bold">Logout</a>
                                             }
                                             else

@@ -1,9 +1,21 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using PustokMvcApp.Data
 @inject UserManager<AppUser> userManager
+@inject AppDbContext dbContext
 @{
     var currentUser = User.Identity?.IsAuthenticated == true
         ? await userManager.GetUserAsync(User)
         : null;
+    var pendingComments = await dbContext.BookComments
+        .Include(c => c.AppUser)
+        .Include(c => c.Book)
+        .Where(c => c.Status == CommentStatus.Pending)
+        .OrderByDescending(c => c.CreatedAt)
+        .Take(5)
+        .ToListAsync();
+    var pendingCommentsCount = await dbContext.BookComments
+        .CountAsync(c => c.Status == CommentStatus.Pending);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -103,43 +115,38 @@
                     <li class="nav-item dropdown me-4">
                         <a class="nav-link count-indicator dropdown-toggle d-flex align-items-center justify-content-center notification-dropdown" id="notificationDropdown" href="#" data-bs-toggle="dropdown">
                             <i class="mdi mdi-bell mx-0"></i>
-                            <span class="count"></span>
+                            @if (pendingCommentsCount > 0)
+                            {
+                                <span class="count"></span>
+                            }
                         </a>
                         <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="notificationDropdown">
-                            <p class="mb-0 font-weight-normal float-left dropdown-header">Notifications</p>
-                            <a class="dropdown-item">
-                                <div class="item-thumbnail">
-                                    <div class="item-icon bg-success">
-                                        <i class="mdi mdi-information mx-0"></i>
+                            <p class="mb-0 font-weight-normal float-left dropdown-header">Notifications (@pendingCommentsCount)</p>
+                            @if (pendingComments.Any())
+                            {
+                                foreach (var comment in pendingComments)
+                                {
+                                    <a class="dropdown-item" href="/manage/comment">
+                                        <div class="item-thumbnail">
+                                            <div class="item-icon bg-info">
+                                                <i class="mdi mdi-comment-text-outline mx-0"></i>
+                                            </div>
+                                        </div>
+                                        <div class="item-content">
+                                            <h6 class="font-weight-normal">@(comment.AppUser?.FullName ?? comment.AppUser?.UserName ?? "User") — @comment.Book?.Name</h6>
+                                            <p class="font-weight-light small-text mb-0 text-muted">@comment.CreatedAt.ToString("dd MMM HH:mm")</p>
+                                        </div>
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <a class="dropdown-item" href="/manage/comment">
+                                    <div class="item-content">
+                                        <p class="font-weight-light small-text mb-0 text-muted">Yeni bildiriş yoxdur</p>
                                     </div>
-                                </div>
-                                <div class="item-content">
-                                    <h6 class="font-weight-normal">Application Error</h6>
-                                    <p class="font-weight-light small-text mb-0 text-muted">Just now</p>
-                                </div>
-                            </a>
-                            <a class="dropdown-item">
-                                <div class="item-thumbnail">
-                                    <div class="item-icon bg-warning">
-                                        <i class="mdi mdi-settings mx-0"></i>
-                                    </div>
-                                </div>
-                                <div class="item-content">
-                                    <h6 class="font-weight-normal">Settings</h6>
-                                    <p class="font-weight-light small-text mb-0 text-muted">Private message</p>
-                                </div>
-                            </a>
-                            <a class="dropdown-item">
-                                <div class="item-thumbnail">
-                                    <div class="item-icon bg-info">
-                                        <i class="mdi mdi-account-box mx-0"></i>
-                                    </div>
-                                </div>
-                                <div class="item-content">
-                                    <h6 class="font-weight-normal">New user registration</h6>
-                                    <p class="font-weight-light small-text mb-0 text-muted">2 days ago</p>
-                                </div>
-                            </a>
+                                </a>
+                            }
                         </div>
                     </li>
                     <li class="nav-item nav-profile dropdown">
@@ -203,6 +210,16 @@
                         <a class="nav-link" href="/manage/user">
                             <i class="mdi mdi-account-multiple menu-icon"></i>
                             <span class="menu-title">Users</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/manage/comment">
+                            <i class="mdi mdi-comment-text-outline menu-icon"></i>
+                            <span class="menu-title">Comments</span>
+                            @if (pendingCommentsCount > 0)
+                            {
+                                <span class="badge badge-danger ms-auto">@pendingCommentsCount</span>
+                            }
                         </a>
                     </li>
                 </ul>

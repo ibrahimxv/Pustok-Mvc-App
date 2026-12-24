@@ -9,7 +9,7 @@ using PustokMvcApp.ViewModels;
 namespace PustokMvcApp.Areas.Manage.Controllers
 {
     [Area("Manage")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(AuthenticationSchemes = "AdminScheme", Roles = "Admin")]
     public class DashboardController(AppDbContext context, UserManager<AppUser> userManager) : Controller
     {
         public async Task<IActionResult> Index()

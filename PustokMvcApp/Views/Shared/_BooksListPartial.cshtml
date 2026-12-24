@@ -1,0 +1,39 @@
+@model List<Book>
+
+@foreach (var book in Model)
+{
+    <div class="single-slide">
+        <div class="product-card card-style-list">
+            <div class="card-image">
+                <a asp-controller="Book" asp-action="Detail" asp-route-id="@book.Id">
+                    <img src="~/image/products/@book.MainImageUrl" alt="@book.Name">
+                </a>
+            </div>
+            <div class="product-card--body">
+                <div class="product-header">
+                    <a href="#" class="author">
+                        @book.Author?.FullName
+                    </a>
+                    <h3>
+                        <a asp-controller="Book" asp-action="Detail" asp-route-id="@book.Id">
+                            @book.Name
+                        </a>
+                    </h3>
+                </div>
+                <div class="price-block">
+                    @if (book.DiscountPercent > 0)
+                    {
+                        <span class="price">£@((book.Price - (book.Price * book.DiscountPercent / 100m)).ToString("0.00"))</span>
+                        <del class="price-old">£@book.Price.ToString("0.00")</del>
+                        <span class="price-discount">@book.DiscountPercent%</span>
+                    }
+                    else
+                    {
+                        <span class="price">£@book.Price.ToString("0.00")</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

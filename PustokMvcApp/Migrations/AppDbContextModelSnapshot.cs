@@ -295,6 +295,42 @@ namespace PustokMvcApp.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("PustokMvcApp.Models.BookComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AppUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("BookId");
+
+                    b.ToTable("BookComments");
+                });
+
             modelBuilder.Entity("PustokMvcApp.Models.BookImage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -465,6 +501,25 @@ namespace PustokMvcApp.Migrations
                     b.Navigation("Author");
                 });
 
+            modelBuilder.Entity("PustokMvcApp.Models.BookComment", b =>
+                {
+                    b.HasOne("PustokMvcApp.Models.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PustokMvcApp.Models.Book", "Book")
+                        .WithMany("BookComments")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Book");
+                });
+
             modelBuilder.Entity("PustokMvcApp.Models.BookImage", b =>
                 {
                     b.HasOne("PustokMvcApp.Models.Book", "Book")
@@ -502,6 +557,8 @@ namespace PustokMvcApp.Migrations
 
             modelBuilder.Entity("PustokMvcApp.Models.Book", b =>
                 {
+                    b.Navigation("BookComments");
+
                     b.Navigation("BookImages");
 
                     b.Navigation("BookTags");

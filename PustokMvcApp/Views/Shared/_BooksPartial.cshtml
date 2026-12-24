@@ -9,7 +9,7 @@
                     @book.Author?.FullName
                 </a>
                 <h3>
-                    <a href="#" class="hover-image">
+                    <a asp-controller="Book" asp-action="Detail" asp-route-id="@book.Id" class="hover-image">
                         @book.Name
                     </a>
                 </h3>
@@ -18,7 +18,7 @@
                 <div class="card-image">
                     <img src="~/image/products/@book.MainImageUrl" alt="">
                     <div class="hover-contents">
-                        <a href="#">
+                        <a asp-controller="Book" asp-action="Detail" asp-route-id="@book.Id">
                             <img src="~/image/products/@book.HoverImageUrl" alt="">
                         </a>
                         <div class="hover-btns">

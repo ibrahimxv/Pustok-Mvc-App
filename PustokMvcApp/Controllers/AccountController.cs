@@ -88,4 +88,10 @@ public class AccountController
             ? Redirect(ReturnUrl)
             : RedirectToAction("Index", "Home");
     }
+
+    public async Task<IActionResult> Logout()
+    {
+        await signInManager.SignOutAsync();
+        return RedirectToAction("Index", "Home");
+    }
 }

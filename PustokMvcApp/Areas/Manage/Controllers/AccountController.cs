@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PustokMvcApp.Areas.Manage.Dtos.AdminDtos;
@@ -7,7 +9,7 @@ using PustokMvcApp.Models;
 namespace PustokMvcApp.Areas.Manage.Controllers
 {
     [Area("Manage")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "AdminScheme")]
     public class AccountController
         (RoleManager<IdentityRole> roleManager,
             UserManager<AppUser> userManager,
@@ -51,19 +53,34 @@ namespace PustokMvcApp.Areas.Manage.Controllers
                 return View("AdminLogin", loginDto);
             }
 
-            var result = await signInManager.PasswordSignInAsync(user, loginDto.Password, false, false);
+            var result = await signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
             if (!result.Succeeded)
             {
                 ModelState.AddModelError("", "Username or password is incorrect");
                 return View("AdminLogin", loginDto);
             }
 
+            var roles = await userManager.GetRolesAsync(user);
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, user.Id),
+                new(ClaimTypes.Name, user.UserName ?? "")
+            };
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+            var identity = new ClaimsIdentity(claims, "AdminScheme");
+            await HttpContext.SignInAsync("AdminScheme", new ClaimsPrincipal(identity));
+
             return ReturnUrl is not null ? Redirect(ReturnUrl) : RedirectToAction("Index", "Dashboard", new { area = "Manage" });
         }
+
         public async Task<IActionResult> Logout()
         {
-            await signInManager.SignOutAsync();
-            return RedirectToAction("Login", "Account");
+            await HttpContext.SignOutAsync("AdminScheme");
+            return RedirectToAction("Login", "Account", new { area = "Manage" });
         }
 
         public async Task<IActionResult> Profile()

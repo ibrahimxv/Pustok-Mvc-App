@@ -1,0 +1,115 @@
+@model List<BookComment>
+@{
+    ViewData["Title"] = "Comments";
+    int count = 1;
+}
+
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Book Comments</h4>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Book</th>
+                                <th>User</th>
+                                <th>Rate</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(count++)</td>
+                                    <td>@(item.Book?.Name ?? "-")</td>
+                                    <td>@(item.AppUser?.FullName ?? item.AppUser?.UserName ?? "-")</td>
+                                    <td>@item.Rate / 5</td>
+                                    <td style="max-width: 280px; white-space: normal;">@item.Text</td>
+                                    <td>@item.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                    <td>
+                                        @if (item.Status == CommentStatus.Pending)
+                                        {
+                                            <span class="badge badge-warning">Pending</span>
+                                        }
+                                        else if (item.Status == CommentStatus.Approved)
+                                        {
+                                            <span class="badge badge-success">Approved</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">Rejected</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Status != CommentStatus.Approved)
+                                        {
+                                            <a asp-action="Approve" asp-route-id="@item.Id" class="btn btn-success btn-sm">Approve</a>
+                                        }
+                                        @if (item.Status != CommentStatus.Rejected)
+                                        {
+                                            <a asp-action="Reject" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Reject</a>
+                                        }
+                                        <button type="button" class="btn btn-danger btn-sm delete-comment-btn" data-id="@item.Id">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-comment-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                const row = btn.closest('tr');
+
+                const deleteAction = () => {
+                    fetch(`/manage/comment/delete/${id}`, { method: 'POST' })
+                        .then(res => {
+                            if (res.ok) {
+                                row?.remove();
+                            } else {
+                                alert('Xəta baş verdi.');
+                            }
+                        });
+                };
+
+                if (window.Swal) {
+                    Swal.fire({
+                        title: 'Silmək istədiyinizə əminsiniz?',
+                        text: 'Bu rəy silindikdən sonra geri qaytarılmayacaq!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Bəli, sil!',
+                        cancelButtonText: 'Ləğv et',
+                        reverseButtons: true
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            deleteAction();
+                        }
+                    });
+                } else if (confirm('Rəyi silmək istədiyinizə əminsiniz?')) {
+                    deleteAction();
+                }
+            });
+        });
+    </script>
+}
+

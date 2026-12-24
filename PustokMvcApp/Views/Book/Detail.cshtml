@@ -1,0 +1,309 @@
+@model BookDetailVm
+@{
+    var book = Model.Book;
+    ViewData["Title"] = book.Name;
+
+    var images = new List<string>();
+    if (!string.IsNullOrEmpty(book.MainImageUrl))
+        images.Add(book.MainImageUrl);
+    if (!string.IsNullOrEmpty(book.HoverImageUrl) && book.HoverImageUrl != book.MainImageUrl)
+        images.Add(book.HoverImageUrl);
+    if (book.BookImages != null)
+    {
+        foreach (var img in book.BookImages)
+        {
+            if (!string.IsNullOrEmpty(img.ImageUrl) && !images.Contains(img.ImageUrl))
+                images.Add(img.ImageUrl);
+        }
+    }
+    if (!images.Any())
+        images.Add("product-1.jpg");
+
+    var hasDiscount = book.DiscountPercent > 0;
+    var discountedPrice = hasDiscount
+        ? book.Price - (book.Price * book.DiscountPercent / 100m)
+        : book.Price;
+
+    var approvedComments = book.BookComments?
+        .Where(c => c.Status == CommentStatus.Approved)
+        .OrderByDescending(c => c.CreatedAt)
+        .ToList() ?? new List<BookComment>();
+
+    var avgRate = approvedComments.Any()
+        ? (int)Math.Round(approvedComments.Average(c => c.Rate))
+        : 0;
+}
+
+<section class="breadcrumb-section">
+    <h2 class="sr-only">Site Breadcrumb</h2>
+    <div class="container">
+        <div class="breadcrumb-contents">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">@book.Name</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<main class="inner-page-sec-padding-bottom">
+    <div class="container">
+        <div class="row mb--60">
+            <div class="col-lg-5 mb--30">
+                <div class="product-details-slider sb-slick-slider arrow-type-two" data-slick-setting='{
+                    "slidesToShow": 1,
+                    "arrows": false,
+                    "fade": true,
+                    "draggable": false,
+                    "swipe": false,
+                    "asNavFor": ".product-slider-nav"
+                }'>
+                    @foreach (var imgUrl in images)
+                    {
+                        <div class="single-slide">
+                            <img src="~/image/products/@imgUrl.TrimStart('/')" alt="@book.Name">
+                        </div>
+                    }
+                </div>
+                <div class="mt--30 product-slider-nav sb-slick-slider arrow-type-two" data-slick-setting='{
+                    "infinite": true,
+                    "autoplay": true,
+                    "autoplaySpeed": 8000,
+                    "slidesToShow": 4,
+                    "arrows": true,
+                    "prevArrow": {"buttonClass": "slick-prev", "iconClass": "fa fa-chevron-left"},
+                    "nextArrow": {"buttonClass": "slick-next", "iconClass": "fa fa-chevron-right"},
+                    "asNavFor": ".product-details-slider",
+                    "focusOnSelect": true
+                }'>
+                    @foreach (var imgUrl in images)
+                    {
+                        <div class="single-slide">
+                            <img src="~/image/products/@imgUrl.TrimStart('/')" alt="@book.Name">
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="product-details-info pl-lg--30">
+                    @if (book.BookTags != null && book.BookTags.Any(bt => bt.Tag != null))
+                    {
+                        var tags = book.BookTags
+                            .Where(bt => bt.Tag != null)
+                            .Select(bt => bt.Tag!.Name)
+                            .ToList();
+
+                        <p class="tag-block">
+                            Tags:
+                            @for (int i = 0; i < tags.Count; i++)
+                            {
+                                <a href="#">@tags[i]</a>@(i < tags.Count - 1 ? ", " : "")
+                            }
+                        </p>
+                    }
+
+                    <h3 class="product-title">@book.Name</h3>
+
+                    <ul class="list-unstyled">
+                        <li>Ex Tax: <span class="list-value">£@discountedPrice.ToString("0.00")</span></li>
+                        <li>
+                            Author:
+                            <a href="#" class="list-value font-weight-bold">
+                                @(book.Author?.FullName ?? "Unknown Author")
+                            </a>
+                        </li>
+                        <li>Product Code: <span class="list-value">@book.Code</span></li>
+                        <li>
+                            Availability:
+                            <span class="list-value">@(book.InStock ? "In Stock" : "Out Of Stock")</span>
+                        </li>
+                    </ul>
+
+                    <div class="rating-widget mb--15">
+                        <div class="rating-block">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <span class="fas fa-star @(i <= avgRate ? "star_on" : "")"></span>
+                            }
+                        </div>
+                        <div class="review-widget">
+                            <a href="#tab-2">(@approvedComments.Count Reviews)</a>
+                        </div>
+                    </div>
+
+                    <div class="price-block">
+                        @if (hasDiscount)
+                        {
+                            <span class="price">£@discountedPrice.ToString("0.00")</span>
+                            <del class="price-old">£@book.Price.ToString("0.00")</del>
+                            <span class="price-discount">@book.DiscountPercent%</span>
+                        }
+                        else
+                        {
+                            <span class="price">£@book.Price.ToString("0.00")</span>
+                        }
+                    </div>
+
+                    <article class="product-details-article">
+                        <h4 class="sr-only">Product Summary</h4>
+                        <p>@book.Description</p>
+                    </article>
+
+                    <div class="add-to-cart-row">
+                        <div class="count-input-block">
+                            <span class="widget-label">Qty</span>
+                            <input type="number" class="form-control text-center" value="1" min="1">
+                        </div>
+                        <div class="add-cart-btn">
+                            <a href="#" class="btn btn-outlined--primary">
+                                <span class="plus-icon">+</span>Add to Cart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sb-custom-tab review-tab section-padding">
+            <ul class="nav nav-tabs nav-style-2" id="myTab2" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="tab1" data-bs-toggle="tab" href="#tab-1" role="tab"
+                       aria-controls="tab-1" aria-selected="true">
+                        DESCRIPTION
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab2" data-bs-toggle="tab" href="#tab-2" role="tab"
+                       aria-controls="tab-2" aria-selected="false">
+                        REVIEWS (@approvedComments.Count)
+                    </a>
+                </li>
+            </ul>
+            <div class="tab-content space-db--20" id="myTabContent">
+                <div class="tab-pane fade show active" id="tab-1" role="tabpanel" aria-labelledby="tab1">
+                    <article class="review-article">
+                        <h1 class="sr-only">Tab Article</h1>
+                        <p>@book.Description</p>
+                    </article>
+                </div>
+                <div class="tab-pane fade" id="tab-2" role="tabpanel" aria-labelledby="tab2">
+                    <div class="review-wrapper">
+                        <h2 class="title-lg mb--20">@approvedComments.Count REVIEW@(approvedComments.Count == 1 ? "" : "S") FOR @book.Name</h2>
+                        @foreach (var comment in approvedComments)
+                        {
+                            <div class="review-comment mb--20">
+                                <div class="avatar">
+                                    <img src="~/image/icon/author-logo.png" alt="">
+                                </div>
+                                <div class="text">
+                                    <div class="rating-block mb--15">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="ion-android-star-outline @(i <= comment.Rate ? "star_on" : "")"></span>
+                                        }
+                                    </div>
+                                    <h6 class="author">
+                                        @(comment.AppUser?.FullName ?? comment.AppUser?.UserName ?? "User") –
+                                        <span class="font-weight-400">@comment.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</span>
+                                    </h6>
+                                    <p>@comment.Text</p>
+                                </div>
+                            </div>
+                        }
+
+                        <h2 class="title-lg mb--20 pt--15">ADD A REVIEW</h2>
+                        @if (TempData["CommentError"] != null)
+                        {
+                            <div class="alert alert-danger">@TempData["CommentError"]</div>
+                        }
+                        @if (TempData["CommentSuccess"] != null)
+                        {
+                            <div class="alert alert-success">@TempData["CommentSuccess"]</div>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Book" asp-action="AddComment" method="post" class="mt--15 site-form">
+                                <input type="hidden" name="bookId" value="@book.Id" />
+                                <div class="rating-row pt-2">
+                                    <p class="d-block">Your Rating</p>
+                                    <span class="rating-widget-block" style="display: inline-flex; flex-direction: row-reverse; gap: 6px; align-items: center;">
+                                        <input type="radio" name="rate" value="5" id="star1" checked>
+                                        <label for="star1"></label>
+                                        <input type="radio" name="rate" value="4" id="star2">
+                                        <label for="star2"></label>
+                                        <input type="radio" name="rate" value="3" id="star3">
+                                        <label for="star3"></label>
+                                        <input type="radio" name="rate" value="2" id="star4">
+                                        <label for="star4"></label>
+                                        <input type="radio" name="rate" value="1" id="star5">
+                                        <label for="star5"></label>
+                                    </span>
+                                    <div class="row mt--15">
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="message">Comment</label>
+                                                <textarea name="text" id="message" cols="30" rows="5" class="form-control" required></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="submit-btn">
+                                                <button type="submit" class="btn btn-black">Post Comment</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p>Rəy yazmaq üçün <a asp-controller="Account" asp-action="Login" asp-route-ReturnUrl="@Context.Request.Path" class="font-weight-bold text-primary">daxil olun</a>.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.RelatedBooks.Any())
+    {
+        <section class="">
+            <div class="container">
+                <div class="section-title section-title--bordered">
+                    <h2>RELATED PRODUCTS</h2>
+                </div>
+                <div class="product-slider sb-slick-slider slider-border-single-row" data-slick-setting='{
+                    "autoplay": true,
+                    "autoplaySpeed": 8000,
+                    "slidesToShow": 4,
+                    "dots": true
+                }' data-slick-responsive='[
+                    {"breakpoint":1200, "settings": {"slidesToShow": 4} },
+                    {"breakpoint":992, "settings": {"slidesToShow": 3} },
+                    {"breakpoint":768, "settings": {"slidesToShow": 2} },
+                    {"breakpoint":480, "settings": {"slidesToShow": 1} }
+                ]'>
+                    @await Html.PartialAsync("_BooksPartial", Model.RelatedBooks)
+                </div>
+            </div>
+        </section>
+    }
+</main>
+
+@if (TempData["CommentSuccess"] != null || TempData["CommentError"] != null)
+{
+    @section scripts {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const reviewTab = document.getElementById('tab2');
+                if (reviewTab) {
+                    reviewTab.click();
+                    reviewTab.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        </script>
+    }
+}
+

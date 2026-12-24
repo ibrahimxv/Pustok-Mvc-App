@@ -7,7 +7,7 @@ using PustokMvcApp.Models;
 namespace PustokMvcApp.Areas.Manage.Controllers;
 
 [Area("Manage")]
-[Authorize(Roles = "Admin")]
+[Authorize(AuthenticationSchemes = "AdminScheme", Roles = "Admin")]
 public class SettingController(AppDbContext context, IWebHostEnvironment env) : Controller
 {
     public async Task<IActionResult> Index()
