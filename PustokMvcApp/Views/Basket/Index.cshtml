@@ -1,0 +1,162 @@
+@model BasketVm
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<section class="breadcrumb-section">
+    <h2 class="sr-only">Site Breadcrumb</h2>
+    <div class="container">
+        <div class="breadcrumb-contents">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Cart</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<main class="cart-page-main-block inner-page-sec-padding-bottom">
+    <div class="cart_area cart-area-padding">
+        <div class="container">
+            <div class="page-section-title">
+                <h1>Shopping Cart</h1>
+            </div>
+            @if (!Model.Items.Any())
+            {
+                <div class="alert alert-info">
+                    Səbətiniz boşdur. <a asp-controller="Home" asp-action="Index" class="font-weight-bold">Alış-verişə davam edin</a>.
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="cart-table table-responsive mb--40">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="pro-remove"></th>
+                                        <th class="pro-thumbnail">Image</th>
+                                        <th class="pro-title">Product</th>
+                                        <th class="pro-price">Price</th>
+                                        <th class="pro-quantity">Quantity</th>
+                                        <th class="pro-subtotal">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr data-book-id="@item.BookId">
+                                            <td class="pro-remove">
+                                                <a href="#" class="cart-page-remove" data-id="@item.BookId">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </a>
+                                            </td>
+                                            <td class="pro-thumbnail">
+                                                <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId">
+                                                    <img src="~/image/products/@(item.ImageUrl ?? "product-1.jpg")" alt="@item.Name">
+                                                </a>
+                                            </td>
+                                            <td class="pro-title">
+                                                <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId">@item.Name</a>
+                                            </td>
+                                            <td class="pro-price"><span>£@item.Price.ToString("0.00")</span></td>
+                                            <td class="pro-quantity">
+                                                <div class="pro-qty">
+                                                    <div class="count-input-block">
+                                                        <input type="number" class="form-control text-center cart-qty-input"
+                                                               data-id="@item.BookId" value="@item.Count" min="1">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="pro-subtotal">
+                                                <span class="item-subtotal">£@item.SubTotal.ToString("0.00")</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="cart-section-2">
+            <div class="container">
+                <div class="row justify-content-end">
+                    <div class="col-lg-6 col-12 d-flex">
+                        <div class="cart-summary">
+                            <div class="cart-summary-wrap">
+                                <h4><span>Cart Summary</span></h4>
+                                <p>Total Items <span id="cart-total-count">@Model.TotalCount</span></p>
+                                <h2>Grand Total <span id="cart-grand-total">£@Model.TotalPrice.ToString("0.00")</span></h2>
+                            </div>
+                            <div class="cart-summary-button">
+                                <a asp-controller="Home" asp-action="Index" class="checkout-btn c-btn btn--primary">Continue Shopping</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</main>
+
+@section scripts {
+    <script>
+        document.querySelectorAll('.cart-qty-input').forEach(input => {
+            input.addEventListener('change', () => {
+                const id = input.getAttribute('data-id');
+                let count = parseInt(input.value, 10);
+                if (isNaN(count) || count < 1) {
+                    count = 1;
+                    input.value = 1;
+                }
+
+                fetch(`/Basket/UpdateCount?id=${id}&count=${count}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        const row = input.closest('tr');
+                        if (row && data.item) {
+                            const subEl = row.querySelector('.item-subtotal');
+                            if (subEl) subEl.textContent = '£' + data.item.subTotal.toFixed(2);
+                        }
+                        const countEl = document.getElementById('cart-total-count');
+                        const totalEl = document.getElementById('cart-grand-total');
+                        if (countEl) countEl.textContent = data.totalCount;
+                        if (totalEl) totalEl.textContent = '£' + data.totalPrice;
+
+                        return fetch('/Basket/HeaderPartial')
+                            .then(r => r.text())
+                            .then(html => {
+                                const cartBlock = document.getElementById('header-cart-block');
+                                if (cartBlock) cartBlock.innerHTML = html;
+                            });
+                    });
+            });
+        });
+
+        document.querySelectorAll('.cart-page-remove').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const id = btn.getAttribute('data-id');
+                fetch(`/Basket/Remove?id=${id}`, { method: 'POST' })
+                    .then(res => res.text())
+                    .then(html => {
+                        const cartBlock = document.getElementById('header-cart-block');
+                        if (cartBlock) cartBlock.innerHTML = html;
+                        btn.closest('tr')?.remove();
+                        if (document.querySelectorAll('.cart-table tbody tr').length === 0) {
+                            window.location.reload();
+                        }
+                    });
+            });
+        });
+    </script>
+}

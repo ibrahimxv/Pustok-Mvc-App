@@ -17,6 +17,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<Slider> Sliders { get; set; } = null!;
     public DbSet<Setting> Settings { get; set; } = null!;
     public DbSet<BookComment> BookComments { get; set; } = null!;
+    public DbSet<BasketItem> BasketItems { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -15,6 +15,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<LayoutService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<BasketService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {

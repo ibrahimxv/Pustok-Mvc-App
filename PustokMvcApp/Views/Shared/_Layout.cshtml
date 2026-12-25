@@ -1,7 +1,9 @@
 ﻿@using PustokMvcApp.Services
 @inject LayoutService layoutService
+@inject BasketService basketService
 @{
     var settings = layoutService.GetSettings();
+    var basket = await basketService.GetBasketAsync();
 }
 <!DOCTYPE html>
 <html lang="zxx">
@@ -300,43 +302,8 @@
                                             }
 
                                         </div>
-                                    <div class="cart-block">
-                                        <div class="cart-total">
-                                            <span class="text-number">
-                                                1
-                                            </span>
-                                            <span class="text-item">
-                                                Shopping Cart
-                                            </span>
-                                            <span class="price">
-                                                £0.00
-                                                <i class="fas fa-chevron-down"></i>
-                                            </span>
-                                        </div>
-                                        <div class="cart-dropdown-block">
-                                            <div class=" single-cart-block ">
-                                                <div class="cart-product">
-                                                    <a href="product-details.html" class="image">
-                                                        <img src="~/image/products/cart-product-1.jpg" alt="">
-                                                    </a>
-                                                    <div class="content">
-                                                        <h3 class="title"><a href="product-details.html">Kodak PIXPRO
-                                                                Astro Zoom AZ421 16 MP</a>
-                                                        </h3>
-                                                        <p class="price"><span class="qty">1 ×</span> £87.34</p>
-                                                        <button class="cross-btn"><i class="fas fa-times"></i></button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class=" single-cart-block ">
-                                                <div class="btn-block">
-                                                    <a href="cart.html" class="btn">View Cart <i
-                                                            class="fas fa-chevron-right"></i></a>
-                                                    <a href="checkout.html" class="btn btn--primary">Check Out <i
-                                                            class="fas fa-chevron-right"></i></a>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div class="cart-block" id="header-cart-block">
+                                        @await Html.PartialAsync("_BasketPartial", basket)
                                     </div>
                                 </div>
                             </div>
@@ -920,6 +887,37 @@
     <script src="~/js/ajax-mail.js"></script>
     <script src="~/js/custom.js"></script>
     <script src="~/js/main.js"></script>
+    <script>
+        document.addEventListener('click', function (e) {
+            const addBtn = e.target.closest('.add-to-basket-btn');
+            if (addBtn) {
+                e.preventDefault();
+                const id = addBtn.getAttribute('data-id');
+                const qtyInput = document.getElementById('detail-qty-input');
+                const count = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+
+                fetch(`/Basket/Add?id=${id}&count=${count}`, { method: 'POST' })
+                    .then(res => res.text())
+                    .then(html => {
+                        const cartBlock = document.getElementById('header-cart-block');
+                        if (cartBlock) cartBlock.innerHTML = html;
+                    });
+                return;
+            }
+
+            const removeBtn = e.target.closest('.remove-basket-btn');
+            if (removeBtn) {
+                e.preventDefault();
+                const id = removeBtn.getAttribute('data-id');
+                fetch(`/Basket/Remove?id=${id}`, { method: 'POST' })
+                    .then(res => res.text())
+                    .then(html => {
+                        const cartBlock = document.getElementById('header-cart-block');
+                        if (cartBlock) cartBlock.innerHTML = html;
+                    });
+            }
+        });
+    </script>
     @await RenderSectionAsync("scripts", required: false)
 </body>
 

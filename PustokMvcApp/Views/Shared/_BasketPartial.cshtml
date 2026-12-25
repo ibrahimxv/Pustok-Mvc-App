@@ -1,0 +1,55 @@
+@model BasketVm
+
+<div class="cart-total">
+    <span class="text-number">
+        @Model.TotalCount
+    </span>
+    <span class="text-item">
+        Shopping Cart
+    </span>
+    <span class="price">
+        £@Model.TotalPrice.ToString("0.00")
+        <i class="fas fa-chevron-down"></i>
+    </span>
+</div>
+<div class="cart-dropdown-block">
+    @if (Model.Items.Any())
+    {
+        @foreach (var item in Model.Items)
+        {
+            <div class="single-cart-block">
+                <div class="cart-product">
+                    <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId" class="image">
+                        <img src="~/image/products/@(item.ImageUrl ?? "product-1.jpg")" alt="@item.Name">
+                    </a>
+                    <div class="content">
+                        <h3 class="title">
+                            <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId">@item.Name</a>
+                        </h3>
+                        <p class="price"><span class="qty">@item.Count ×</span> £@item.Price.ToString("0.00")</p>
+                        <button type="button" class="cross-btn remove-basket-btn" data-id="@item.BookId">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="single-cart-block">
+            <p class="text-center text-muted mb-0 py-2">Səbətiniz boşdur.</p>
+        </div>
+    }
+    <div class="single-cart-block">
+        <div class="btn-block">
+            <a asp-controller="Basket" asp-action="Index" class="btn">
+                View Cart <i class="fas fa-chevron-right"></i>
+            </a>
+            <a asp-controller="Basket" asp-action="Index" class="btn btn--primary">
+                Check Out <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
