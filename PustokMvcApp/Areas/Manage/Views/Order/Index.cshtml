@@ -1,0 +1,75 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Orders";
+    int count = 1;
+}
+
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Orders</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(count++)</td>
+                                    <td>@item.FullName</td>
+                                    <td>@item.Phone</td>
+                                    <td>@(item.OrderItems?.Sum(i => i.Count) ?? 0)</td>
+                                    <td>£@item.TotalPrice.ToString("0.00")</td>
+                                    <td>@item.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                    <td>
+                                        @if (item.Status == OrderStatus.Pending)
+                                        {
+                                            <span class="badge badge-warning">Pending</span>
+                                        }
+                                        else if (item.Status == OrderStatus.Accepted)
+                                        {
+                                            <span class="badge badge-info">Accepted</span>
+                                        }
+                                        else if (item.Status == OrderStatus.Delivered)
+                                        {
+                                            <span class="badge badge-success">Delivered</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">Rejected</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white">Detail</a>
+                                        @if (item.Status == OrderStatus.Pending)
+                                        {
+                                            <a asp-action="Accept" asp-route-id="@item.Id" class="btn btn-success btn-sm">Accept</a>
+                                            <a asp-action="Reject" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Reject</a>
+                                        }
+                                        else if (item.Status == OrderStatus.Accepted)
+                                        {
+                                            <a asp-action="Deliver" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Deliver</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

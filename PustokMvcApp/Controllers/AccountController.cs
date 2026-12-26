@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PustokMvcApp.Data;
 using PustokMvcApp.Models;
 using PustokMvcApp.ViewModels;
@@ -103,11 +104,19 @@ public class AccountController
         if (user == null)
             return RedirectToAction(nameof(Login));
 
+        var orders = await context.Orders
+            .Include(o => o.OrderItems!)
+                .ThenInclude(oi => oi.Book)
+            .Where(o => o.AppUserId == user.Id)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+
         var vm = new UserProfileVm
         {
             FullName = user.FullName,
             UserName = user.UserName ?? "",
-            Email = user.Email ?? ""
+            Email = user.Email ?? "",
+            Orders = orders
         };
         return View(vm);
     }

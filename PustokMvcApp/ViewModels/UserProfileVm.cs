@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using PustokMvcApp.Models;
 
 namespace PustokMvcApp.ViewModels;
 
@@ -26,5 +27,7 @@ public class UserProfileVm
     [Compare(nameof(NewPassword))]
     [DataType(DataType.Password)]
     public string? ConfirmPassword { get; set; }
+
+    public List<Order> Orders { get; set; } = new();
 }
 

@@ -1,0 +1,68 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Detail";
+}
+
+<div class="row">
+    <div class="col-md-5 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Customer Information</h4>
+                <p><strong>Full Name:</strong> @Model.FullName</p>
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Phone:</strong> @Model.Phone</p>
+                <p><strong>Address:</strong> @Model.Address</p>
+                <p><strong>Note:</strong> @(string.IsNullOrWhiteSpace(Model.Note) ? "-" : Model.Note)</p>
+                <p><strong>Date:</strong> @Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</p>
+                <p><strong>Status:</strong> @Model.Status</p>
+                <p><strong>Total:</strong> £@Model.TotalPrice.ToString("0.00")</p>
+                <div class="mt-3">
+                    @if (Model.Status == OrderStatus.Pending)
+                    {
+                        <a asp-action="Accept" asp-route-id="@Model.Id" class="btn btn-success btn-sm">Accept</a>
+                        <a asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Reject</a>
+                    }
+                    else if (Model.Status == OrderStatus.Accepted)
+                    {
+                        <a asp-action="Deliver" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Deliver</a>
+                    }
+                    <a asp-action="Index" class="btn btn-light btn-sm">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Order Items</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Price</th>
+                                <th>Count</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.OrderItems != null)
+                            {
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>@(item.Book?.Name ?? "-")</td>
+                                        <td>£@item.Price.ToString("0.00")</td>
+                                        <td>@item.Count</td>
+                                        <td>£@((item.Price * item.Count).ToString("0.00"))</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

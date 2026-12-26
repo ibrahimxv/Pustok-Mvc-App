@@ -27,6 +27,9 @@
                             <a href="#account-info" class="active" data-bs-toggle="tab">
                                 <i class="fa fa-user"></i> Account Details
                             </a>
+                            <a href="#orders" data-bs-toggle="tab">
+                                <i class="fa fa-cart-arrow-down"></i> Orders (@Model.Orders.Count)
+                            </a>
                             <a asp-controller="Account" asp-action="Logout">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
@@ -41,6 +44,10 @@
                                     @if (TempData["ProfileSuccess"] != null)
                                     {
                                         <div class="alert alert-success">@TempData["ProfileSuccess"]</div>
+                                    }
+                                    @if (TempData["OrderSuccess"] != null)
+                                    {
+                                        <div class="alert alert-success">@TempData["OrderSuccess"]</div>
                                     }
                                     <div class="account-details-form">
                                         <form method="post">
@@ -85,6 +92,44 @@
                                             </div>
                                         </form>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="orders" role="tabpanel">
+                                <div class="myaccount-content">
+                                    <h3>Orders</h3>
+                                    @if (Model.Orders.Any())
+                                    {
+                                        <div class="myaccount-table table-responsive text-center">
+                                            <table class="table table-bordered">
+                                                <thead class="thead-light">
+                                                    <tr>
+                                                        <th>No</th>
+                                                        <th>Date</th>
+                                                        <th>Status</th>
+                                                        <th>Items</th>
+                                                        <th>Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @{ int orderNo = 1; }
+                                                    @foreach (var order in Model.Orders)
+                                                    {
+                                                        <tr>
+                                                            <td>@(orderNo++)</td>
+                                                            <td>@order.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                                            <td>@order.Status</td>
+                                                            <td>@(order.OrderItems?.Sum(i => i.Count) ?? 0)</td>
+                                                            <td>£@order.TotalPrice.ToString("0.00")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted mb-0">Hələ heç bir sifarişiniz yoxdur.</p>
+                                    }
                                 </div>
                             </div>
                         </div>
