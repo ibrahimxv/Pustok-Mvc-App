@@ -58,7 +58,11 @@
                                         </ul>
                                     </li>
                                     <!-- Shop -->
-                                    <li class="menu-item has-children mega-menu">
+                                    <li class="menu-item">
+                                        <a asp-controller="Shop" asp-action="Index">Shop</a>
+                                    </li>
+                                    <!-- Old Shop Mega Menu removed/kept simple -->
+                                    <li class="menu-item has-children mega-menu d-none">
                                         <a href="javascript:void(0)">shop <i
                                                 class="fas fa-chevron-down dropdown-arrow"></i></a>
                                         <ul class="sub-menu four-column">
@@ -281,10 +285,10 @@
                             </nav>
                         </div>
                         <div class="col-lg-5">
-                            <div class="header-search-block">
-                                <input type="text" placeholder="Search entire store here">
-                                <button>Search</button>
-                            </div>
+                            <form asp-controller="Shop" asp-action="Index" method="get" class="header-search-block">
+                                <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="Search entire store here">
+                                <button type="submit">Search</button>
+                            </form>
                         </div>
                         <div class="col-lg-4">
                             <div class="main-navigation flex-lg-right">
