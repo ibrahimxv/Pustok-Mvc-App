@@ -17,6 +17,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<LayoutService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BasketService>();
+builder.Services.AddScoped<WishlistService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {

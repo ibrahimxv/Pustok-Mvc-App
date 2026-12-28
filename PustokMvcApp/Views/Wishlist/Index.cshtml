@@ -1,0 +1,108 @@
+@model WishlistVm
+@{
+    ViewData["Title"] = "Wishlist";
+}
+
+<section class="breadcrumb-section">
+    <h2 class="sr-only">Site Breadcrumb</h2>
+    <div class="container">
+        <div class="breadcrumb-contents">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Wishlist</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<div class="cart_area inner-page-sec-padding-bottom">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                @if (!Model.Items.Any())
+                {
+                    <div class="alert alert-info">
+                        İstək siyahınız boşdur. <a asp-controller="Shop" asp-action="Index" class="font-weight-bold">Kitablara baxın</a>.
+                    </div>
+                }
+                else
+                {
+                    <div class="cart-table table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="pro-thumbnail">Image</th>
+                                    <th class="pro-title">Product</th>
+                                    <th class="pro-price">Price</th>
+                                    <th class="pro-quantity">Stock Status</th>
+                                    <th class="pro-subtotal">Add To Cart</th>
+                                    <th class="pro-remove">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td class="pro-thumbnail">
+                                            <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId">
+                                                <img src="~/image/products/@(item.ImageUrl ?? "product-1.jpg")" alt="@item.Name">
+                                            </a>
+                                        </td>
+                                        <td class="pro-title">
+                                            <a asp-controller="Book" asp-action="Detail" asp-route-id="@item.BookId">@item.Name</a>
+                                        </td>
+                                        <td class="pro-price"><span>£@item.Price.ToString("0.00")</span></td>
+                                        <td class="pro-quantity">
+                                            @if (item.InStock)
+                                            {
+                                                <span class="text-success font-weight-bold">In Stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger font-weight-bold">Out of Stock</span>
+                                            }
+                                        </td>
+                                        <td class="pro-subtotal">
+                                            <a href="#" class="btn btn-outlined--primary btn-sm add-to-basket-btn" data-id="@item.BookId">
+                                                Add to Cart
+                                            </a>
+                                        </td>
+                                        <td class="pro-remove">
+                                            <a href="#" class="wishlist-remove-btn" data-id="@item.BookId">
+                                                <i class="far fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.querySelectorAll('.wishlist-remove-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const id = btn.getAttribute('data-id');
+                fetch(`/Wishlist/Remove?id=${id}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        btn.closest('tr')?.remove();
+                        const countEl = document.getElementById('header-wishlist-count');
+                        if (countEl) countEl.textContent = data.count;
+                        if (document.querySelectorAll('.cart-table tbody tr').length === 0) {
+                            window.location.reload();
+                        }
+                    });
+            });
+        });
+    </script>
+}
+

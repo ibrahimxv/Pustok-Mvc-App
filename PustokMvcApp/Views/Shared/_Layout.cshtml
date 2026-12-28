@@ -1,9 +1,11 @@
 ﻿@using PustokMvcApp.Services
 @inject LayoutService layoutService
 @inject BasketService basketService
+@inject WishlistService wishlistService
 @{
     var settings = layoutService.GetSettings();
     var basket = await basketService.GetBasketAsync();
+    var wishlist = await wishlistService.GetWishlistAsync();
 }
 <!DOCTYPE html>
 <html lang="zxx">
@@ -294,6 +296,9 @@
                             <div class="main-navigation flex-lg-right">
                                 <div class="cart-widget">
                                     <div class="login-block">
+                                        <a asp-controller="Wishlist" asp-action="Index" class="font-weight-bold me-2" title="Wishlist">
+                                            <i class="fas fa-heart text-danger"></i> (<span id="header-wishlist-count">@wishlist.TotalCount</span>)
+                                        </a>
                                         @if (User.Identity?.IsAuthenticated == true)
                                             {
                                                 <a asp-controller="Account" asp-action="Profile" class="font-weight-bold">@User.Identity?.Name</a>
@@ -918,6 +923,20 @@
                     .then(html => {
                         const cartBlock = document.getElementById('header-cart-block');
                         if (cartBlock) cartBlock.innerHTML = html;
+                    });
+                return;
+            }
+
+            const wishBtn = e.target.closest('.add-to-wishlist-btn');
+            if (wishBtn) {
+                e.preventDefault();
+                const id = wishBtn.getAttribute('data-id');
+                fetch(`/Wishlist/Toggle?id=${id}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        const countEl = document.getElementById('header-wishlist-count');
+                        if (countEl) countEl.textContent = data.count;
+                        wishBtn.classList.toggle('text-danger', data.added);
                     });
             }
         });
