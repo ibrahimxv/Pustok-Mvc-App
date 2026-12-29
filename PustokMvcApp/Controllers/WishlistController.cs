@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PustokMvcApp.Data;
@@ -5,6 +6,7 @@ using PustokMvcApp.Services;
 
 namespace PustokMvcApp.Controllers;
 
+[Authorize]
 public class WishlistController(AppDbContext context, WishlistService wishlistService) : Controller
 {
     public async Task<IActionResult> Index()

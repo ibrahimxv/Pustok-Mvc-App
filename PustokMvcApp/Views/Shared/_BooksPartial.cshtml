@@ -25,9 +25,12 @@
                             <a href="#" class="single-btn add-to-basket-btn" data-id="@book.Id">
                                 <i class="fas fa-shopping-basket"></i>
                             </a>
-                            <a href="#" class="single-btn add-to-wishlist-btn" data-id="@book.Id">
-                                <i class="fas fa-heart"></i>
-                            </a>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <a href="#" class="single-btn add-to-wishlist-btn" data-id="@book.Id">
+                                    <i class="fas fa-heart"></i>
+                                </a>
+                            }
                             <a href="compare.html" class="single-btn">
                                 <i class="fas fa-random"></i>
                             </a>

@@ -296,11 +296,11 @@
                             <div class="main-navigation flex-lg-right">
                                 <div class="cart-widget">
                                     <div class="login-block">
-                                        <a asp-controller="Wishlist" asp-action="Index" class="font-weight-bold me-2" title="Wishlist">
-                                            <i class="fas fa-heart text-danger"></i> (<span id="header-wishlist-count">@wishlist.TotalCount</span>)
-                                        </a>
                                         @if (User.Identity?.IsAuthenticated == true)
                                             {
+                                                <a asp-controller="Wishlist" asp-action="Index" class="font-weight-bold me-2" title="Wishlist">
+                                                    <i class="fas fa-heart text-danger"></i> (<span id="header-wishlist-count">@wishlist.TotalCount</span>)
+                                                </a>
                                                 <a asp-controller="Account" asp-action="Profile" class="font-weight-bold">@User.Identity?.Name</a>
                                                 <a asp-controller="Account" asp-action="Logout" class="font-weight-bold">Logout</a>
                                             }
